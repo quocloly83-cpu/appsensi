@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huy Fanta Premium Panel</title>
+    <style>
+        :root {
+            --primary: #00ff88;
+            --secondary: #00d4ff;
+            --bg: #0a0a12;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 255, 136, 0.1) 0%, transparent 20%);
+        }
+
+        .bg-particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background-size: 30px 30px;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 450px;
+            min-height: 620px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 0 40px rgba(21, 21, 21, 0.6);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h2 {
+            text-align: center; margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase; letter-spacing: 2px;
+            animation: pulse 2s infinite;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+
+        .nav-item {
+            flex: 1; text-align: center; padding: 10px;
+            font-size: 14px; font-weight: bold; color: #888;
+            border-radius: 10px; cursor: pointer; transition: 0.3s;
+        }
+
+        .nav-item.active {
+            background: var(--glass); color: var(--primary);
+            box-shadow: 0 0 10px rgba(0,255,136,0.2);
+            border: 1px solid var(--border);
+        }
+
+        #loginScreen {
+            position: absolute; inset: 0; background: #0a0a12; z-index: 100;
+            display: flex; flex-direction: column; justify-content: center; padding: 30px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        
+        select {
+            width: 100%; padding: 14px; background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border); border-radius: 12px;
+            color: white; outline: none; transition: 0.3s; font-size: 14px;
+            appearance: none; -webkit-appearance: none;
+        }
+        
+        input {
+            width: 100%; padding: 14px; background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border); border-radius: 12px;
+            color: white; outline: none; transition: 0.3s; font-size: 15px;
+        }
+
+        input:focus, select:focus { border-color: var(--primary); }
+        select option { background: #111; }
+
+        .btn {
+            width: 100%; padding: 14px; border: none; border-radius: 12px;
+            font-weight: bold; cursor: pointer; text-transform: uppercase;
+            transition: 0.2s; position: relative; overflow: hidden;
+        }
+        .btn-primary { background: linear-gradient(90deg, var(--primary), #00b862); color: #000; }
+        .btn-primary:active { transform: scale(0.96); }
+
+        #resultArea {
+            margin-top: 20px; padding: 15px;
+            background: rgba(0,0,0,0.5); border-radius: 15px;
+            border: 1px solid var(--primary); display: none;
+        }
+        
+        .sens-item {
+            display: flex; justify-content: space-between;
+            margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 5px; font-size: 15px;
+        }
+        .sens-value { color: var(--primary); font-weight: bold; }
+        .fire-btn-val { color: #ff3333; font-weight: bold; text-shadow: 0 0 10px red; }
+
+        .boost-section { text-align: center; display: none; animation: fadeIn 0.5s; }
+        .boost-circle {
+            width: 120px; height: 120px; border-radius: 50%;
+            border: 3px solid var(--secondary); margin: 20px auto;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 40px; box-shadow: 0 0 20px var(--secondary);
+            animation: spin 5s linear infinite;
+        }
+
+        .opt-result {
+            margin-top: 20px; padding: 15px;
+            background: rgba(0,255,136,0.1);
+            border: 1px dashed var(--primary); border-radius: 10px;
+            color: var(--primary); font-weight: bold; display: none;
+        }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+            z-index: 200; display: none; justify-content: center; align-items: center;
+        }
+        .modal-box {
+            background: #1a1a24; padding: 25px; border-radius: 15px;
+            width: 85%; max-width: 350px; text-align: center;
+            border: 1px solid var(--secondary); box-shadow: 0 0 30px var(--secondary);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; text-shadow: 0 0 20px var(--primary); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes flash { 
+            0% { box-shadow: 0 0 0 var(--primary); filter: brightness(1); } 
+            50% { box-shadow: 0 0 50px var(--primary); filter: brightness(1.5); } 
+            100% { box-shadow: 0 0 0 var(--primary); filter: brightness(1); } 
+        }
+
+        .flash-effect { animation: flash 0.5s ease-out; }
+        .shake-anim { animation: shake 0.3s; border-color: red !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .contact-info { margin-top: auto; font-size: 12px; color: #666; text-align: center; padding-top: 15px;}
+    </style>
+</head>
+<body>
+
+    <div class="bg-particles"></div>
+
+    <div class="container" id="loginScreen">
+        <h2 style="font-size: 24px;">HUY FANTA LOGIN</h2>
+        <div class="input-group">
+            <input type="password" id="passwordInput" placeholder="Nhập mật khẩu (tanhuyfanta)...">
+        </div>
+        <button class="btn btn-primary" onclick="checkPassword()">MỞ KHÓA PANEL</button>
+        <p style="text-align: center; margin-top: 15px; font-size: 11px; color: #555;">Bản quyền thuộc về Huy Fanta</p>
+    </div>
+
+    <div class="container hidden" id="mainMenu" style="display: none;">
+        <h2>HUY FANTA PANEL</h2>
+
+        <div class="nav-tabs">
+            <div class="nav-item active" onclick="switchTab('sens')">ĐỘ NHẠY VIP</div>
+            <div class="nav-item" onclick="checkFollow()">BOOST GAME</div>
+        </div>
+        
+        <div id="tabSens" style="display: block;">
+            <div class="input-group">
+                <label style="font-size: 13px; color: #ccc; display: block; margin-bottom: 5px;">Chọn thiết bị chi tiết:</label>
+                <select id="deviceSelect"></select>
+            </div>
+
+            <button class="btn btn-primary" onclick="generateSensitivity()">🎯 LẤY ĐỘ NHẠY + NÚT BẮN</button>
+
+            <div id="resultArea">
+                <div id="sensContent"></div>
+                <div class="contact-info" style="color: var(--secondary); border-top: 1px dashed #333; margin-top: 10px; padding-top: 10px;">
+                    ⚠️ Độ nhạy tham khảo. Múc files vip ib Huy.<br>
+                    <b style="color: white; background: #0088ff; padding: 2px 5px; border-radius: 4px;">Zalo: 0818.249.250</b>
+                </div>
+            </div>
+        </div>
+
+        <div id="tabBoost" class="boost-section">
+            <h3 style="color: var(--secondary); margin-bottom: 15px;">TỐI ƯU HÓA GAME</h3>
+            <div class="boost-circle">🚀</div>
+            <p style="font-size: 13px; color: #aaa; margin-bottom: 20px;">Hệ thống sẽ quét cấu hình và tối ưu tài nguyên máy.</p>
+            
+            <button class="btn btn-primary" id="btnOpt" onclick="runOptimization()">⚡ CHẠY TỐI ƯU ĐỒ HỌA</button>
+
+            <div id="optResult" class="opt-result">
+                ✅ ĐÃ TỐI ƯU THÀNH CÔNG!<br>
+                <span style="color: white; font-size: 13px; font-weight: normal;">
+                    Cấu hình đề xuất: <br>
+                    <b>ĐỒ HỌA THẤP - FPS CAO</b><br>
+                    (Giảm lag, ghìm tâm chuẩn nhất)
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="followModal">
+        <div class="modal-box">
+            <h3 style="color: var(--primary); margin-bottom: 10px;">YÊU CẦU QUYỀN</h3>
+            <p style="font-size: 14px; margin-bottom: 20px; line-height: 1.5; color: #ccc;">
+                Chức năng <b>Boost Game</b> chỉ dành cho anh em đã Follow kênh TikTok của Huy Fanta.
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" style="background: #333; color: white;" onclick="closeModal()">HỦY</button>
+                <button class="btn btn-primary" onclick="confirmFollow()">TIẾP TỤC</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+      
+        const devices = {
+           
+            oldIphones: [
+                "iPhone 6", "iPhone 6 Plus",
+                "iPhone 6s", "iPhone 6s Plus",
+                "iPhone 7", "iPhone 7 Plus",
+                "iPhone 8", "iPhone 8 Plus",
+                "iPhone X", "iPhone XR",
+                "iPhone XS", "iPhone XS Max"
+            ],
+           
+            newIphones: [
+                "iPhone 11", "iPhone 11 Pro", "iPhone 11 Pro Max",
+                "iPhone 12", "iPhone 12 Mini", "iPhone 12 Pro", "iPhone 12 Pro Max",
+                "iPhone 13", "iPhone 13 Mini", "iPhone 13 Pro", "iPhone 13 Pro Max",
+                "iPhone 14", "iPhone 14 Plus", "iPhone 14 Pro", "iPhone 14 Pro Max",
+                "iPhone 15", "iPhone 15 Plus", "iPhone 15 Pro", "iPhone 15 Pro Max",
+                "iPhone 16", "iPhone 16 Plus", "iPhone 16 Pro", "iPhone 16 Pro Max",
+                "iPhone 17 Pro Max (Beta)"
+            ],
+            
+            samsung: [
+                "Samsung Galaxy S24 Ultra", "Samsung Galaxy S24 / S24+",
+                "Samsung Galaxy S23 Ultra", "Samsung Galaxy S23 / S23+",
+                "Samsung Galaxy S22 Ultra", "Samsung Galaxy S22 / S22+",
+                "Samsung Galaxy S21 Ultra", "Samsung Galaxy S21 FE",
+                "Samsung Galaxy Note 20 Ultra", "Samsung Galaxy Note 10+",
+                "Samsung Z Fold 6", "Samsung Z Flip 6",
+                "Samsung Z Fold 5", "Samsung Z Flip 5",
+                "Samsung Galaxy A55 5G", "Samsung Galaxy A35 5G",
+                "Samsung Galaxy A54", "Samsung Galaxy A73",
+                "Samsung Galaxy M55", "Samsung Galaxy M34",
+                "Samsung (Các dòng khác...)"
+            ]
+        };
+
+       
+        function init() {
+            const sel = document.getElementById('deviceSelect');
+            
+           
+            let g1 = document.createElement('optgroup'); 
+            g1.label = "APPLE (Đời Cũ)";
+            devices.oldIphones.forEach(d => {
+                let opt = new Option(d, "A"); 
+                g1.appendChild(opt);
+            });
+            sel.appendChild(g1);
+
+           
+            let g2 = document.createElement('optgroup'); 
+            g2.label = "APPLE (Đời Mới)";
+            devices.newIphones.forEach(d => {
+                let opt = new Option(d, "B");
+                g2.appendChild(opt);
+            });
+            sel.appendChild(g2);
+
+            let g3 = document.createElement('optgroup'); 
+            g3.label = "SAMSUNG GALAXY";
+            devices.samsung.forEach(d => {
+                let opt = new Option(d, "C");
+                g3.appendChild(opt);
+            });
+            sel.appendChild(g3);
+        }
+
+       
+        function checkPassword() {
+            const pass = document.getElementById('passwordInput').value;
+            if (pass === "tanhuyfanta") {
+                document.getElementById('loginScreen').style.display = 'none';
+                const main = document.getElementById('mainMenu');
+                main.style.display = 'flex';
+                main.style.animation = 'fadeIn 0.5s';
+                init();
+            } else {
+                let inp = document.getElementById('passwordInput');
+                inp.classList.add('shake-anim');
+                setTimeout(() => inp.classList.remove('shake-anim'), 500);
+            }
+        }
+
+        function switchTab(tabName) {
+          
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            if(tabName === 'sens') {
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+                document.getElementById('tabSens').style.display = 'block';
+                document.getElementById('tabBoost').style.display = 'none';
+            } else {
+                document.querySelectorAll('.nav-item')[1].classList.add('active');
+                document.getElementById('tabSens').style.display = 'none';
+                document.getElementById('tabBoost').style.display = 'block';
+            }
+        }
+
+      
+        function checkFollow() {
+            document.getElementById('followModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('followModal').style.display = 'none';
+        }
+
+        function confirmFollow() {
+           
+            window.open("https://www.tiktok.com/@huyftsupport", "_blank");
+            closeModal();
+           
+            switchTab('boost');
+        }
+
+       
+        function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        
+        function generateSensitivity() {
+            const type = document.getElementById('deviceSelect').value;
+            const resBox = document.getElementById('resultArea');
+            const content = document.getElementById('sensContent');
+
+          
+            resBox.style.display = 'none';
+            setTimeout(() => {
+                resBox.style.display = 'block';
+                resBox.classList.add('flash-effect');
+                setTimeout(() => resBox.classList.remove('flash-effect'), 500);
+            }, 50);
+
+            let s1, s2, s3, s4;
+            
+            if(type === "A") { // iPhone 
+                s1 = rand(165, 195); s2 = rand(120, 170); s3 = rand(150, 180); s4 = rand(140, 180);
+            } else if (type === "B") { // iPhone 
+                s1 = rand(135, 180); s2 = rand(100, 135); s3 = rand(140, 165); s4 = rand(135, 180);
+            } else { // Samsung
+                s1 = rand(155, 200); s2 = rand(155, 200); s3 = rand(160, 200); s4 = rand(150, 200);
+            }
+
+            
+            let fireBtn = rand(30, 45);
+
+            content.innerHTML = `
+                <div class="sens-item"><span>🌀 Nhìn xung quanh:</span> <span class="sens-value">${s1}</span></div>
+                <div class="sens-item"><span>🔴 Red Dot:</span> <span class="sens-value">${s2}</span></div>
+                <div class="sens-item"><span>🔭 Scope 2x:</span> <span class="sens-value">${s3}</span></div>
+                <div class="sens-item"><span>🔭 Scope 4x:</span> <span class="sens-value">${s4}</span></div>
+                <div class="sens-item" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; margin-top: 5px;">
+                    <span>🔥 Nút bắn:</span> <span class="fire-btn-val">${fireBtn}%</span>
+                </div>
+            `;
+        }
+
+        
+        function runOptimization() {
+            const btn = document.getElementById('btnOpt');
+            const res = document.getElementById('optResult');
+            
+            btn.innerHTML = `⏳ ĐANG PHÂN TÍCH MÁY...`;
+            btn.disabled = true;
+            res.style.display = 'none';
+
+            setTimeout(() => {
+                btn.innerHTML = `⚙️ ĐANG GIẢM PING...`;
+            }, 1000);
+
+            setTimeout(() => {
+                btn.innerHTML = `✅ HOÀN TẤT`;
+                btn.style.background = "#333";
+                res.style.display = 'block';
+                res.classList.add('flash-effect');
+            }, 2500);
+        }
+
+           
+        document.getElementById("passwordInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") checkPassword();
+        });
+
+    </script>
+</body>
+</html>
